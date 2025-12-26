@@ -1,0 +1,71 @@
+<%- include('./partials/header') %>
+
+<div class="max-w-3xl mx-auto">
+    <header class="mb-8">
+        <h1 class="text-4xl font-extrabold text-gray-100">Your Notifications</h1>
+        <p class="text-lg text-gray-400 mt-1">Recent activity related to you and your content.</p>
+    </header>
+
+    <% if (!notifications || notifications.length === 0) { %>
+        <div class="text-center py-12 bg-gray-800 rounded-lg shadow-md">
+            <i class="fas fa-bell-slash text-5xl text-gray-600 mb-4"></i>
+            <p class="text-xl text-gray-500">You have no new notifications.</p>
+        </div>
+    <% } else { %>
+        <div class="space-y-4">
+            <% notifications.forEach(notification => { %>
+                <form action="/users/notifications/<%= notification._id %>/read?redirect=true" method="POST" class="block">
+                    <button type="submit" 
+                       class="w-full text-left p-5 rounded-lg shadow-lg transition-all duration-200 ease-in-out hover:shadow-xl 
+                              <%= notification.isRead ? 'bg-gray-800 hover:bg-gray-700/80' : 'bg-primary-900/30 hover:bg-primary-800/40 border-l-4 border-primary-500' %>">
+                        <div class="flex items-start space-x-4">
+                            <% if (notification.sender && notification.sender.avatar) { %>
+                                <img src="<%= notification.sender.avatar.url || '/images/default-avatar.png' %>" alt="<%= notification.sender.username || 'User' %>'s avatar" class="w-10 h-10 rounded-full object-cover flex-shrink-0">
+                            <% } else { %>
+                                <div class="w-10 h-10 rounded-full bg-gray-700 flex items-center justify-center text-gray-400 flex-shrink-0">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                            <% } %>
+                            <div class="flex-grow">
+                                <p class="text-gray-200 text-sm leading-relaxed">
+                                    <%= notification.message || 'You have a new notification.' %>
+                                </p>
+                                <p class="text-xs text-gray-500 mt-1.5">
+                                    <%= moment(notification.createdAt).fromNow() %>
+                                </p>
+                            </div>
+                            <% if (!notification.isRead) { %>
+                                <div class="w-2.5 h-2.5 bg-primary-500 rounded-full mt-1 flex-shrink-0" title="Unread"></div>
+                            <% } %>
+                        </div>
+                    </button>
+                </form>
+            <% }) %>
+        </div>
+
+        <% if (lastPage > 1) { %>
+            <nav class="mt-10 flex justify-center items-center space-x-3 pagination-nav" aria-label="Pagination">
+                <% if (hasPreviousPage) { %>
+                    <a href="/users/notifications?page=<%= previousPage %>">
+                        <i class="fas fa-arrow-left mr-2"></i> Previous
+                    </a>
+                <% } %>
+                <% for (let i = 1; i <= lastPage; i++) { %>
+                    <% if (i === currentPage) { %>
+                        <span class="current-page"><%= i %></span>
+                    <% } else if (i === 1 || i === lastPage || (i >= currentPage - 1 && i <= currentPage + 1) || (currentPage <=2 && i <=3) || (currentPage >=lastPage-1 && i >= lastPage-2) ) { %>
+                         <a href="/users/notifications?page=<%= i %>"><%= i %></a>
+                    <% } else if ( (i === currentPage - 2 && currentPage > 3) || (i === currentPage + 2 && currentPage < lastPage - 2) ) { %>
+                         <span class="ellipsis">...</span>
+                    <% } %>
+                <% } %>
+                <% if (hasNextPage) { %>
+                    <a href="/users/notifications?page=<%= nextPage %>">
+                        Next <i class="fas fa-arrow-right ml-2"></i>
+                    </a>
+                <% } %>
+            </nav>
+        <% } %>
+    <% } %>
+</div>
+<%- include('./partials/footer') %>

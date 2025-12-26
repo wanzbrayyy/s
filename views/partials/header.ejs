@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= typeof pageTitle !== 'undefined' ? pageTitle : SITE_NAME %></title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="/style.css">
+    <% if ( (typeof code !== 'undefined' && code) || (typeof codes !== 'undefined' && codes && codes.length > 0 && ( (typeof code !== 'undefined' && pageTitle.includes(code.title)) || pageTitle.includes(SITE_NAME) || (typeof profileData !== 'undefined' && profileData) )) ) { %>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/xml.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/css.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/java.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/cpp.min.js"></script>
+    <% } %>
+    <% if (pageTitle && (pageTitle.toLowerCase().includes('upload') || pageTitle.toLowerCase().includes('edit'))) { %>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css" />
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/clike/clike.min.js"></script>
+    <% } %>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: {"50":"#eff6ff","100":"#dbeafe","200":"#bfdbfe","300":"#93c5fd","400":"#60a5fa","500":"#3b82f6","600":"#2563eb","700":"#1d4ed8","800":"#1e40af","900":"#1e3a8a","950":"#172554"}
+          },
+          fontFamily: { 'sans': ['Inter', 'sans-serif'] },
+        }
+      }
+    }
+  </script>
+  <style>
+    .fade-out { animation: fadeOut 0.5s forwards; animation-delay: 4.5s; }
+    @keyframes fadeOut { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-20px); } }
+    .notification-badge {
+        position: absolute;
+        top: -6px;
+        right: -8px;
+        min-width: 18px;
+        height: 18px;
+        border-radius: 9px;
+        background-color: #ef4444;
+        color: white;
+        font-size: 10px;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 5px;
+        border: 1px solid #111827;
+    }
+  </style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen flex flex-col">
+  <nav class="bg-gray-800 shadow-lg sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex items-center">
+          <a href="/" class="flex-shrink-0 text-2xl font-extrabold hover:opacity-80 transition-opacity animated-gradient-text">
+            <i class="fas fa-code mr-2 opacity-70"></i><%= SITE_NAME %>
+          </a>
+        </div>
+        
+        <div class="flex-1 max-w-md mx-4 hidden md:block">
+            <form action="/users/search" method="GET" class="relative">
+                <input type="hidden" name="type" value="users">
+                <input type="search" name="q" value="<%= typeof query !== 'undefined' && searchType === 'users' ? query : '' %>" placeholder="Search users..."
+                       class="w-full bg-gray-700 text-gray-200 placeholder-gray-400 border border-gray-600 rounded-md py-2 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500 text-sm">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <i class="fas fa-search text-gray-400"></i>
+                </div>
+            </form>
+        </div>
+
+        <div class="hidden md:block">
+          <div class="ml-4 flex items-center md:ml-6 space-x-4">
+            <a href="/" class="text-gray-300 hover:bg-gray-700 hover:text-white px-3 py-2 rounded-md text-sm font-medium <%= currentPath === '/' ? 'bg-gray-900 text-white' : '' %>">Home</a>
+            <% if (currentUser) { %>
+              <a href="/codes/upload" class="text-gray-300 hover:bg-gray-700 hover:text-white px-3 py-2 rounded-md text-sm font-medium <%= currentPath === '/codes/upload' ? 'bg-gray-900 text-white' : '' %>">Upload</a>
+              <a href="/users/notifications" class="relative text-gray-300 hover:bg-gray-700 hover:text-white px-3 py-2 rounded-md text-sm font-medium <%= currentPath === '/users/notifications' ? 'bg-gray-900 text-white' : '' %>">
+                <i class="fas fa-bell"></i>
+                <% if (locals.unreadNotificationsCount && unreadNotificationsCount > 0) { %>
+                    <span class="notification-badge"><%= unreadNotificationsCount > 9 ? '9+' : unreadNotificationsCount %></span>
+                <% } %>
+              </a>
+              <a href="/<%= currentUser.username.toLowerCase() %>" class="text-gray-300 hover:bg-gray-700 hover:text-white px-3 py-2 rounded-md text-sm font-medium <%= currentPath === ('/' + currentUser.username.toLowerCase()) ? 'bg-gray-900 text-white' : '' %>">
+                My Profile
+              </a>
+              <a href="/logout" class="text-gray-300 hover:bg-gray-700 hover:text-white px-3 py-2 rounded-md text-sm font-medium">Logout</a>
+            <% } else { %>
+              <a href="/login" class="text-gray-300 hover:bg-gray-700 hover:text-white px-3 py-2 rounded-md text-sm font-medium <%= currentPath === '/login' ? 'bg-gray-900 text-white' : '' %>">Login</a>
+              <a href="/register" class="text-gray-300 hover:bg-gray-700 hover:text-white px-3 py-2 rounded-md text-sm font-medium <%= currentPath === '/register' ? 'bg-gray-900 text-white' : '' %>">Register</a>
+            <% } %>
+          </div>
+        </div>
+        <div class="-mr-2 flex md:hidden">
+          <button type="button" id="mobile-menu-button" class="bg-gray-700 inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-white hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-800 focus:ring-white" aria-controls="mobile-menu" aria-expanded="false">
+            <span class="sr-only">Open main menu</span>
+            <i class="fas fa-bars"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="md:hidden hidden" id="mobile-menu">
+      <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+        <form action="/users/search" method="GET" class="relative mb-3">
+            <input type="hidden" name="type" value="users">
+            <input type="search" name="q" value="<%= typeof query !== 'undefined' && searchType === 'users' ? query : '' %>" placeholder="Search users..."
+                   class="w-full bg-gray-700 text-gray-200 placeholder-gray-400 border border-gray-600 rounded-md py-2 pl-10 pr-4 focus:outline-none focus:ring-primary-500 text-sm">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <i class="fas fa-search text-gray-400"></i>
+            </div>
+        </form>
+        <a href="/" class="text-gray-300 hover:bg-gray-700 hover:text-white block px-3 py-2 rounded-md text-base font-medium <%= currentPath === '/' ? 'bg-gray-900 text-white' : '' %>">Home</a>
+        <% if (currentUser) { %>
+          <a href="/codes/upload" class="text-gray-300 hover:bg-gray-700 hover:text-white block px-3 py-2 rounded-md text-base font-medium <%= currentPath === '/codes/upload' ? 'bg-gray-900 text-white' : '' %>">Upload</a>
+          <a href="/users/notifications" class="relative text-gray-300 hover:bg-gray-700 hover:text-white block px-3 py-2 rounded-md text-base font-medium <%= currentPath === '/users/notifications' ? 'bg-gray-900 text-white' : '' %>">
+            <i class="fas fa-bell"></i> Notifications
+            <% if (locals.unreadNotificationsCount && unreadNotificationsCount > 0) { %>
+                <span class="notification-badge" style="top: 2px; right: 2px;"><%= unreadNotificationsCount > 9 ? '9+' : unreadNotificationsCount %></span>
+            <% } %>
+          </a>
+          <a href="/<%= currentUser.username.toLowerCase() %>" class="text-gray-300 hover:bg-gray-700 hover:text-white block px-3 py-2 rounded-md text-base font-medium <%= currentPath === ('/' + currentUser.username.toLowerCase()) ? 'bg-gray-900 text-white' : '' %>">My Profile</a>
+          <a href="/logout" class="text-gray-300 hover:bg-gray-700 hover:text-white block px-3 py-2 rounded-md text-base font-medium">Logout</a>
+        <% } else { %>
+          <a href="/login" class="text-gray-300 hover:bg-gray-700 hover:text-white block px-3 py-2 rounded-md text-base font-medium <%= currentPath === '/login' ? 'bg-gray-900 text-white' : '' %>">Login</a>
+          <a href="/register" class="text-gray-300 hover:bg-gray-700 hover:text-white block px-3 py-2 rounded-md text-base font-medium <%= currentPath === '/register' ? 'bg-gray-900 text-white' : '' %>">Register</a>
+        <% } %>
+      </div>
+    </div>
+  </nav>
+  <main class="flex-grow container mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <%- include('./flash') %>
+
+    <%# HTML untuk Banner Push Notification (akan dikontrol oleh JavaScript di bawah) %>
+    <div id="push-prompt-banner" class="hidden fixed bottom-0 inset-x-0 pb-2 sm:pb-5 z-40">
+        <div class="max-w-7xl mx-auto px-2 sm:px-6 lg:px-8">
+            <div class="p-3 rounded-lg bg-primary-600 shadow-lg sm:p-3">
+                <div class="flex items-center justify-between flex-wrap">
+                    <div class="w-0 flex-1 flex items-center">
+                        <span class="flex p-2 rounded-lg bg-primary-800">
+                            <i class="fas fa-bell text-white"></i>
+                        </span>
+                        <p class="ml-3 font-medium text-white truncate">
+                            <span class="md:hidden">Enable notifications?</span>
+                            <span class="hidden md:inline">Get notified about new posts and interactions!</span>
+                        </p>
+                    </div>
+                    <div class="order-3 mt-2 flex-shrink-0 w-full sm:order-2 sm:mt-0 sm:w-auto">
+                        <button id="enable-push-notifications-btn" class="flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-primary-600 bg-white hover:bg-primary-50">
+                            Enable Notifications
+                        </button>
+                    </div>
+                    <div class="order-2 flex-shrink-0 sm:order-3 sm:ml-2">
+                        <button type="button" id="dismiss-push-prompt" class="-mr-1 flex p-2 rounded-md hover:bg-primary-500 focus:outline-none focus:ring-2 focus:ring-white">
+                            <span class="sr-only">Dismiss</span>
+                            <i class="fas fa-times text-white"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <% if (currentUser && process.env.NOTIFICATIONAPI_CLIENT_ID) { %>
+        <script type="module">
+            import NotificationAPI from 'https://cdn.jsdelivr.net/npm/notificationapi-js-client-sdk@latest/dist/esm/index.js';
+            
+            const notificationapi = new NotificationAPI({
+                clientId: "<%= process.env.NOTIFICATIONAPI_CLIENT_ID %>",
+                userId: "<%= currentUser._id.toString() %>",
+                customServiceWorkerPath: "/notificationapi-service-worker.js"
+            });
+
+            async function requestNotificationPermissionAndIdentify() {
+                if (!('Notification' in window) || !('serviceWorker' in navigator) || !navigator.serviceWorker.controller) {
+                    console.warn('Push prerequisites not met (Notification API, Service Worker, or active controller).');
+                    return;
+                }
+                try {
+                    const permission = await Notification.requestPermission();
+                    if (permission === 'granted') {
+                        console.log('Push notification permission granted by user.');
+                        await notificationapi.identifyUser({ id: "<%= currentUser._id.toString() %>" });
+                        console.log('User identified with NotificationAPI for push after permission grant.');
+                        const banner = document.getElementById('push-prompt-banner');
+                        if(banner) banner.style.display = 'none';
+                         alert('Push notifications enabled!');
+                    } else {
+                        console.log('Push notification permission denied or dismissed by user.');
+                        alert('Push notification permission was denied or dismissed.');
+                    }
+                } catch (error) {
+                    console.error('Error requesting push permission or identifying user:', error);
+                }
+            }
+            
+            function initializePushNotifications() {
+                if (!('Notification' in window) || !('serviceWorker' in navigator)) {
+                    console.warn('Push messaging is not supported by this browser.');
+                    return;
+                }
+
+                if (!navigator.serviceWorker.controller) {
+                    console.log('Service worker not active yet. Push setup will be attempted after activation or page reload.');
+                    navigator.serviceWorker.ready.then(registration => {
+                        console.log('Service worker ready, attempting identifyUser if permission granted.');
+                        if (Notification.permission === 'granted') {
+                             notificationapi.identifyUser({ id: "<%= currentUser._id.toString() %>" });
+                        }
+                    });
+                    return;
+                }
+
+                const banner = document.getElementById('push-prompt-banner');
+                const enablePushBtn = document.getElementById('enable-push-notifications-btn');
+                const dismissButton = document.getElementById('dismiss-push-prompt');
+
+                if (Notification.permission === 'granted') {
+                    console.log('Push permission already granted. Identifying user with NotificationAPI.');
+                    notificationapi.identifyUser({ id: "<%= currentUser._id.toString() %>" });
+                    if(banner) banner.style.display = 'none';
+                } else if (Notification.permission === 'default') {
+                    console.log('Push permission is default. Showing prompt banner.');
+                    if(banner) banner.classList.remove('hidden');
+                    if(enablePushBtn) enablePushBtn.onclick = requestNotificationPermissionAndIdentify;
+                    if(dismissButton && banner) {
+                        dismissButton.onclick = () => {
+                            banner.style.display = 'none';
+                            console.log('Push prompt dismissed by user.');
+                        };
+                    }
+                } else {
+                    console.log('Push permission is denied.');
+                    if(banner) banner.style.display = 'none';
+                }
+            }
+            
+            if (document.readyState === 'complete') {
+                initializePushNotifications();
+            } else {
+                window.addEventListener('load', initializePushNotifications);
+            }
+        </script>
+    <% } %>

@@ -1,0 +1,183 @@
+<%- include('./partials/header') %>
+
+<div class="max-w-6xl mx-auto">
+    <header class="mb-10 bg-gray-800 p-6 md:p-10 rounded-xl shadow-2xl flex flex-col md:flex-row items-center space-y-6 md:space-y-0 md:space-x-8">
+        <img src="<%= profileData.avatar && profileData.avatar.url ? profileData.avatar.url : '/images/default-avatar.png' %>" alt="<%= profileData.username %>'s avatar" class="w-32 h-32 md:w-40 md:h-40 rounded-full object-cover border-4 border-primary-500 shadow-lg">
+        <div class="text-center md:text-left flex-grow">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-gray-100"><%= profileData.username %></h1>
+            <p class="text-lg text-gray-400 mt-1"><%= profileData.email %></p>
+            <% if (profileData.country) { %>
+                <p class="text-sm text-gray-500 mt-1"><i class="fas fa-map-marker-alt mr-1.5 text-gray-400"></i><%= profileData.country %></p>
+            <% } %>
+            <% if (profileData.bio) { %>
+                <p class="text-md text-gray-300 mt-3 max-w-xl"><%- profileData.bio.replace(/\n/g, '<br>') %></p>
+            <% } %>
+            <p class="text-sm text-gray-500 mt-2">Joined: <%= moment(profileData.createdAt).format('MMMM D, YYYY') %></p>
+            
+            <% if (profileData.githubId) { %>
+                 <p class="text-sm text-gray-400 mt-2">
+                    <a href="https://github.com/<%= profileData.username %>" target="_blank" rel="noopener noreferrer" class="hover:text-primary-300 inline-flex items-center">
+                        <i class="fab fa-github mr-1.5"></i> View on GitHub (Username may differ)
+                    </a>
+                </p>
+            <% } %>
+
+            <div class="mt-4 flex flex-wrap justify-center md:justify-start gap-x-6 gap-y-3 text-gray-300 items-center">
+                <a href="<%= profilePathBase %>?tab=followers" class="hover:text-primary-300"><strong class="font-semibold text-white"><%= profileData.followerCount || 0 %></strong> Followers</a>
+                <a href="<%= profilePathBase %>?tab=following" class="hover:text-primary-300"><strong class="font-semibold text-white"><%= profileData.followingCount || 0 %></strong> Following</a>
+                <a href="<%= profilePathBase %>?tab=posts" class="hover:text-primary-300"><strong class="font-semibold text-white"><%= profileData.postCount || 0 %></strong> Posts</a>
+                
+                <% if (isOwnProfile) { %>
+                    <a href="/users/profile/edit" class="text-primary-400 hover:text-primary-300 font-medium flex items-center bg-gray-700 hover:bg-gray-600 px-3 py-1.5 rounded-md text-sm">
+                        <i class="fas fa-edit mr-1.5"></i> Edit Profile
+                    </a>
+                <% } else if (currentUser && profileData) { %>
+                    <form action="/users/<%= profileData._id %>/follow" method="POST">
+                        <% let isCurrentUserFollowing = false; %>
+                        <% if(currentUser.following) { isCurrentUserFollowing = currentUser.following.some(followedUser => followedUser._id.toString() === profileData._id.toString()); } %>
+                        <button type="submit" class="font-medium px-4 py-1.5 rounded-md text-sm transition-colors duration-150
+                            <%= isCurrentUserFollowing ? 'bg-red-600 hover:bg-red-700 text-white' : 'bg-blue-600 hover:bg-blue-700 text-white' %>">
+                            <i class="fas <%= isCurrentUserFollowing ? 'fa-user-minus' : 'fa-user-plus' %> mr-1.5"></i>
+                            <%= isCurrentUserFollowing ? 'Unfollow' : 'Follow' %>
+                        </button>
+                    </form>
+                <% } %>
+            </div>
+        </div>
+    </header>
+
+    <div class="mb-8 border-b border-gray-700">
+        <nav class="-mb-px flex space-x-6 overflow-x-auto" aria-label="Tabs">
+            <a href="<%= profilePathBase %>?tab=posts" 
+               class="whitespace-nowrap pb-4 px-1 border-b-2 font-medium text-sm transition-colors
+                      <%= tab === 'posts' ? 'border-primary-500 text-primary-400' : 'border-transparent text-gray-400 hover:text-gray-200 hover:border-gray-500' %>">
+                Posts
+            </a>
+            <a href="<%= profilePathBase %>?tab=liked" 
+               class="whitespace-nowrap pb-4 px-1 border-b-2 font-medium text-sm transition-colors
+                      <%= tab === 'liked' ? 'border-primary-500 text-primary-400' : 'border-transparent text-gray-400 hover:text-gray-200 hover:border-gray-500' %>">
+                Liked
+            </a>
+            <a href="<%= profilePathBase %>?tab=followers" 
+               class="whitespace-nowrap pb-4 px-1 border-b-2 font-medium text-sm transition-colors
+                      <%= tab === 'followers' ? 'border-primary-500 text-primary-400' : 'border-transparent text-gray-400 hover:text-gray-200 hover:border-gray-500' %>">
+                Followers
+            </a>
+            <a href="<%= profilePathBase %>?tab=following" 
+               class="whitespace-nowrap pb-4 px-1 border-b-2 font-medium text-sm transition-colors
+                      <%= tab === 'following' ? 'border-primary-500 text-primary-400' : 'border-transparent text-gray-400 hover:text-gray-200 hover:border-gray-500' %>">
+                Following
+            </a>
+        </nav>
+    </div>
+
+    <section>
+        <% if (!items || items.length === 0) { %>
+            <div class="text-center py-10 bg-gray-800 rounded-lg shadow-md">
+                <i class="fas 
+                    <%= tab === 'posts' ? 'fa-file-code' : 
+                       (tab === 'liked' ? 'fa-heart-crack' : 
+                       (tab === 'followers' ? 'fa-users-slash' : 
+                       (tab === 'following' ? 'fa-user-friends' : 'fa-box-open'))) %> 
+                    text-5xl text-gray-600 mb-3"></i>
+                <p class="text-xl text-gray-500">
+                    <% if (tab === 'posts') { %>
+                        <%= isOwnProfile ? "You haven't uploaded any code yet." : `${profileData.username} hasn't uploaded any public code yet.` %>
+                    <% } else if (tab === 'liked') { %>
+                        <%= isOwnProfile ? "You haven't liked any posts yet." : `${profileData.username} hasn't liked any public posts yet.` %>
+                    <% } else if (tab === 'followers') { %>
+                        <%= `${profileData.username} doesn't have any followers yet.` %>
+                    <% } else if (tab === 'following') { %>
+                        <%= `${profileData.username} isn't following anyone yet.` %>
+                    <% } %>
+                </p>
+                <% if (tab === 'posts' && isOwnProfile) { %>
+                    <a href="/codes/upload" class="mt-4 inline-block bg-green-600 hover:bg-green-700 text-white font-semibold px-5 py-2.5 rounded-md transition">
+                        Upload Your First Code
+                    </a>
+                <% } %>
+            </div>
+        <% } else { %>
+            <% if (tab === 'posts' || tab === 'liked') { %>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <% items.forEach(code => { %>
+                        <div class="bg-gray-800 rounded-lg shadow-lg overflow-hidden transition-all duration-300 hover:shadow-xl hover:scale-[1.015] flex flex-col">
+                            <div class="p-5 flex-grow">
+                                <div class="flex justify-between items-start mb-2.5">
+                                    <span class="inline-block bg-primary-600 text-white text-xs font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">
+                                        <%= code.snippetLanguage %>
+                                    </span>
+                                    <% if (!code.isPublic && isOwnProfile) { %>
+                                      <span class="inline-flex items-center text-xs font-medium text-yellow-400 bg-yellow-900/50 px-2 py-0.5 rounded-full">
+                                        <i class="fas fa-lock mr-1.5"></i> Private
+                                      </span>
+                                    <% } %>
+                                </div>
+                                <a href="/codes/view/<%= code._id %>" class="block mb-1.5">
+                                    <h3 class="text-xl font-bold text-gray-100 hover:text-primary-300 transition-colors">
+                                        <%= code.title %>
+                                    </h3>
+                                </a>
+                                <p class="text-gray-400 text-sm mb-3 h-12 overflow-hidden">
+                                    <%= code.description && code.description.length > 70 ? code.description.slice(0, 70) + '...' : (code.description || 'No description.') %>
+                                </p>
+                            </div>
+                            <div class="border-t border-gray-700 p-3 bg-gray-800/50">
+                                <div class="flex justify-between items-center text-xs text-gray-500">
+                                    <span><i class="fas fa-user mr-1"></i> <a href="/<%= code.uploader.username.toLowerCase() %>" class="hover:underline"><%= code.uploader.username %></a></span>
+                                    <span><i class="fas fa-eye mr-1"></i> <%= code.views || 0 %></span>
+                                    <span><i class="fas fa-thumbs-up mr-1"></i> <%= code.likes ? code.likes.length : 0 %></span>
+                                </div>
+                                 <% if (isOwnProfile && tab === 'posts') { %>
+                                    <div class="mt-3 flex space-x-2">
+                                        <a href="/codes/<%= code._id %>/edit" class="flex-1 text-center text-xs bg-yellow-500 hover:bg-yellow-600 text-white font-medium px-2 py-1.5 rounded-md"><i class="fas fa-edit mr-1"></i> Edit</a>
+                                        <form action="/codes/<%= code._id %>?_method=DELETE" method="POST" class="flex-1" onsubmit="return confirm('Delete this post?');">
+                                            <button type="submit" class="w-full text-xs bg-red-600 hover:bg-red-700 text-white font-medium px-2 py-1.5 rounded-md"><i class="fas fa-trash mr-1"></i> Delete</button>
+                                        </form>
+                                    </div>
+                                <% } %>
+                            </div>
+                        </div>
+                    <% }) %>
+                </div>
+            <% } else if (tab === 'followers' || tab === 'following') { %>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+                    <% items.forEach(person => { %>
+                        <a href="/<%= person.username.toLowerCase() %>" class="block bg-gray-800 p-4 rounded-lg shadow-md hover:bg-gray-700/70 transition-colors text-center">
+                            <img src="<%= person.avatar && person.avatar.url ? person.avatar.url : '/images/default-avatar.png' %>" alt="<%= person.username %>" class="w-20 h-20 rounded-full object-cover mx-auto mb-3 border-2 border-gray-700">
+                            <h4 class="font-semibold text-gray-200"><%= person.username %></h4>
+                             <% if (person.country) { %>
+                                <p class="text-xs text-gray-500 mt-0.5"><%= person.country %></p>
+                            <% } %>
+                        </a>
+                    <% }) %>
+                </div>
+            <% } %>
+
+            <% if (lastPage > 1) { %>
+                <nav class="mt-10 flex justify-center items-center space-x-3 pagination-nav" aria-label="Pagination">
+                    <% if (hasPreviousPage) { %>
+                        <a href="<%= profilePathBase %>?tab=<%= tab %>&page=<%= previousPage %>">
+                            <i class="fas fa-arrow-left mr-2"></i> Previous
+                        </a>
+                    <% } %>
+                    <% for (let i = 1; i <= lastPage; i++) { %>
+                        <% if (i === currentPage) { %>
+                            <span class="current-page"><%= i %></span>
+                        <% } else if (i === 1 || i === lastPage || (i >= currentPage - 1 && i <= currentPage + 1) || (currentPage <=2 && i <=3) || (currentPage >=lastPage-1 && i >= lastPage-2) ) { %>
+                             <a href="<%= profilePathBase %>?tab=<%= tab %>&page=<%= i %>"><%= i %></a>
+                        <% } else if ( (i === currentPage - 2 && currentPage > 3) || (i === currentPage + 2 && currentPage < lastPage - 2) ) { %>
+                             <span class="ellipsis">...</span>
+                        <% } %>
+                    <% } %>
+                    <% if (hasNextPage) { %>
+                        <a href="<%= profilePathBase %>?tab=<%= tab %>&page=<%= nextPage %>">
+                            Next <i class="fas fa-arrow-right ml-2"></i>
+                        </a>
+                    <% } %>
+                </nav>
+            <% } %>
+        <% } %>
+    </section>
+</div>
+<%- include('./partials/footer') %>
